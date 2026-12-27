@@ -1,0 +1,6 @@
+{
+  "name": "Tomato Live",
+  "description": "Production-grade food ordering, live rider dispatch, SSE order tracking, HMAC payment webhooks, and rule-based support platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
