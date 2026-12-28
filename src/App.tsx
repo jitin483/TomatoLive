@@ -13,6 +13,7 @@ export default function App() {
   const [tab, setTab] = useState<AppTab>('marketplace');
   const [baseUrl, setBaseUrl] = useState<string>(''); // default = built-in /api server
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
+  const [apiUnavailable, setApiUnavailable] = useState<boolean>(false);
   const [sessions, setSessions] = useState<AuthSession[]>([]);
   const [activeUserId, setActiveUserId] = useState<string | null>(null);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
@@ -26,9 +27,16 @@ export default function App() {
   const loadRestaurants = async () => {
     try {
       const list = await apiRequest<Restaurant[]>('/api/restaurants?page=0&size=50', { baseUrl });
-      setRestaurants(list);
+      if (Array.isArray(list)) {
+        setRestaurants(list);
+        setApiUnavailable(false);
+      } else {
+        setRestaurants([]);
+        setApiUnavailable(true);
+      }
     } catch {
       setRestaurants([]);
+      setApiUnavailable(true);
     }
   };
 
@@ -215,6 +223,22 @@ export default function App() {
 
       {/* Main Content */}
       <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-10 sm:px-6 lg:px-8">
+        {apiUnavailable && tab !== 'api' && (
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6E1DA] bg-white px-5 py-3.5 text-sm text-[#6B635B]">
+            <span>
+              No live API backend responded at{' '}
+              <span className="font-mono text-xs text-[#171412]">{baseUrl || '/api'}</span>.
+              GitHub Pages serves static files only — connect a running Tomato Live server to load live kitchens and orders.
+            </span>
+            <button
+              type="button"
+              onClick={() => setTab('api')}
+              className="rounded-lg bg-[#171412] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2E2925] whitespace-nowrap shrink-0"
+            >
+              Configure Gateway
+            </button>
+          </div>
+        )}
         {tab === 'marketplace' && (
           <CustomerView
             restaurants={restaurants}

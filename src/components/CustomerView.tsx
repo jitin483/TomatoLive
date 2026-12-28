@@ -2,6 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Minus, Plus, Search, ShoppingBag, MapPin, ArrowRight, RefreshCw, UtensilsCrossed } from 'lucide-react';
 import { apiRequest, formatInr, generateIdempotencyKey, TomatoApiError } from '../lib/api';
 import { DelhiMap } from './DelhiMap';
+import heroIndianFeast from '../assets/images/hero_indian_feast_1798365847229.jpg';
+import restSpiceHub from '../assets/images/rest_spice_hub_thali_1798365851359.jpg';
+import restFornoBasil from '../assets/images/rest_neapolitan_pizza_1798365850770.jpg';
+import restKuroRamen from '../assets/images/rest_asian_ramen_bowl_1798365851765.jpg';
+import restGreenhouse from '../assets/images/rest_fresh_bakery_bowl_1798365853059.jpg';
 import type { AuthSession, MenuItem, Order, QuoteResponse, Restaurant } from '../types';
 
 interface CustomerViewProps {
@@ -13,7 +18,20 @@ interface CustomerViewProps {
   onOrderCreated: (order: Order) => void;
 }
 
-const HERO_IMAGE = '/src/assets/images/hero_indian_feast_1798365847229.jpg';
+const BUNDLED_IMAGES: Record<string, string> = {
+  '/src/assets/images/hero_indian_feast_1798365847229.jpg': heroIndianFeast,
+  '/src/assets/images/rest_spice_hub_thali_1798365851359.jpg': restSpiceHub,
+  '/src/assets/images/rest_neapolitan_pizza_1798365850770.jpg': restFornoBasil,
+  '/src/assets/images/rest_asian_ramen_bowl_1798365851765.jpg': restKuroRamen,
+  '/src/assets/images/rest_fresh_bakery_bowl_1798365853059.jpg': restGreenhouse,
+};
+
+function resolveAssetUrl(src?: string): string | undefined {
+  if (!src) return undefined;
+  return BUNDLED_IMAGES[src] || src;
+}
+
+const HERO_IMAGE = heroIndianFeast;
 
 const FoodImage: React.FC<{ src?: string; alt: string; className?: string }> = ({
   src,
@@ -21,7 +39,8 @@ const FoodImage: React.FC<{ src?: string; alt: string; className?: string }> = (
   className = '',
 }) => {
   const [failed, setFailed] = useState(false);
-  if (!src || failed) {
+  const resolved = resolveAssetUrl(src);
+  if (!resolved || failed) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#F3F1ED] to-[#E6E1DA] text-[#6B635B] ${className}`}
@@ -33,7 +52,7 @@ const FoodImage: React.FC<{ src?: string; alt: string; className?: string }> = (
   }
   return (
     <img
-      src={src}
+      src={resolved}
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
